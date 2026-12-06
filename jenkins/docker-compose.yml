@@ -1,0 +1,28 @@
+# Local Jenkins for the CI/CD lab.
+#   cd jenkins
+#   docker compose up -d        (the first time it also builds the Jenkins image: a few minutes)
+#   docker compose exec jenkins cat /var/jenkins_home/secrets/initialAdminPassword
+#   open http://localhost:8080
+#
+# TRAINING SETUP ONLY - do not copy these security settings to a production Jenkins:
+#   - Jenkins runs as root inside its container
+#   - it uses your computer's Docker Engine through /var/run/docker.sock
+# This is what lets Jenkins build images that you can then see with `docker images` on your machine.
+name: cicd-jenkins-lab
+
+services:
+  jenkins:
+    build: .
+    image: cicd-lab-jenkins:lts
+    container_name: cicd-lab-jenkins
+    user: root
+    ports:
+      - "8080:8080"     # Jenkins web UI
+      - "50000:50000"   # Jenkins agents (not used in this lab)
+    volumes:
+      - jenkins_home:/var/jenkins_home              # keeps jobs and settings after a restart
+      - /var/run/docker.sock:/var/run/docker.sock   # Docker Engine of your computer
+    restart: unless-stopped
+
+volumes:
+  jenkins_home:
