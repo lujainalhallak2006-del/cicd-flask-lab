@@ -12,7 +12,7 @@ app = Flask(__name__)
 
 # TODO (Mission 4): change this message to your own short message.
 # Then update test_home_page in tests/test_app.py so it checks your new message.
-MESSAGE = "Hello from the CI/CD Flask Lab!"
+MESSAGE = "Hello Hello"
 
 
 @app.route("/")
