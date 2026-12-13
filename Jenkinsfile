@@ -19,7 +19,7 @@ pipeline {
         // TODO (Mission 5): make IMAGE_TAG the full image name with the Jenkins build number,
         // for example devops-flask-app:7
         // Hint: Jenkins gives you BUILD_NUMBER. In Groovy: "${IMAGE_NAME}:${BUILD_NUMBER}"
-        IMAGE_TAG = 'TODO'
+        IMAGE_TAG = "${IMAGE_NAME}:${BUILD_NUMBER}"
     }
 
     stages {
@@ -38,7 +38,11 @@ pipeline {
                 // - run pytest -q
                 // If one test fails, `sh` returns an error and the pipeline stops here.
                 // Hint: several shell lines can go in one block:  sh '''  ...  '''
-                echo 'TODO: run the tests'
+                sh ''' 
+                        python3 -m venv .venv
+                        .venv/bin/pip install -r requirements-dev.txt
+                        .venv/bin/pytest -q
+                                                     '''
             }
         }
 
@@ -47,7 +51,7 @@ pipeline {
                 // TODO (Mission 5): build the Docker image from the Dockerfile in this repository,
                 // tagged with IMAGE_TAG.
                 // Hint: docker build -t <name:tag> .
-                echo 'TODO: build the Docker image'
+                sh "docker build -t ${IMAGE_TAG} ."
             }
         }
 
@@ -57,7 +61,8 @@ pipeline {
                 // 1. write the exact image name (IMAGE_TAG) into a file named last-image.txt
                 // 2. archive last-image.txt so it appears on the build page
                 // Hint: look up the archiveArtifacts step.
-                echo 'TODO: save and archive last-image.txt'
+               sh "echo ${IMAGE_TAG} > last-image.txt"
+                   archiveArtifacts artifacts: 'last-image.txt'
             }
         }
     }
